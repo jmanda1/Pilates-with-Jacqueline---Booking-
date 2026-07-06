@@ -271,8 +271,8 @@ function BookClassPanel({ data, persist, showToast }) {
       id: uid(),
       name: form.name.trim(),
       phone: form.phone.trim(),
-      method: joinWaitlist ? null : form.method,
-      paid: joinWaitlist ? false : form.method === "Cash",
+      method: form.method,
+      paid: !joinWaitlist && form.method === "Cash",
       released: false,
       waitlisted: joinWaitlist,
       status: "active",
@@ -353,16 +353,13 @@ function BookingForm({ cls, form, setForm, full, onSubmit, onClose }) {
       <label style={styles.label}>phone number</label>
       <input style={styles.input} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="so we can reach you" />
 
-      {!full && (
-        <>
-          <label style={styles.label}>how you'll pay</label>
-          <div style={styles.methodRow}>
-            {["Venmo", "Zelle", "Cash"].map((m) => (
-              <button key={m} onClick={() => setForm({ ...form, method: m })} style={{ ...styles.methodBtn, ...(form.method === m ? styles.methodBtnActive : {}) }}>{m}</button>
-            ))}
-          </div>
-        </>
-      )}
+      <label style={styles.label}>how you'll pay</label>
+      <div style={styles.methodRow}>
+        {["Venmo", "Zelle", "Cash"].map((m) => (
+          <button key={m} onClick={() => setForm({ ...form, method: m })} style={{ ...styles.methodBtn, ...(form.method === m ? styles.methodBtnActive : {}) }}>{m}</button>
+        ))}
+      </div>
+      {full && <p style={{ ...styles.emptyRow, marginTop: 4 }}>we'll only ask you to actually pay once a spot opens up.</p>}
 
       <label style={styles.label}>anything jacqueline should know?</label>
       <div style={styles.checkList}>
@@ -766,7 +763,7 @@ function InstructorDashboard({ data, persist, showToast }) {
                       <p style={styles.emptyRow}>no bookings yet</p>
                     ) : (
                       <div style={styles.bookingTable}>
-                        {list.filter((b) => b.status !== "cancelled" && !b.waitlisted).map((b) => (
+                        {list.filter((b) => b.status !== "cancelled" && !b.waitlisted && !b.released).map((b) => (
                           <BookingRow key={b.id} b={b} onTogglePaid={() => togglePaid(cls.id, b.id)} onRelease={() => releaseSpot(cls.id, b.id)} />
                         ))}
                         {list.filter((b) => b.status === "cancelled").map((b) => (
