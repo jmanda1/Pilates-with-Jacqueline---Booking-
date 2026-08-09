@@ -304,6 +304,7 @@ function BookClassPanel({ data, persist, showToast }) {
                 <div key={cls.id} style={styles.classCard}>
                   <div style={styles.classCardLeft}>
                     <h3 style={styles.className}>{className(cls)}</h3>
+                    {cls.description && <p style={styles.classDescription}>{cls.description}</p>}
                     <p style={styles.classMeta}>{to12Hour(cls.time)} · {cls.format === "Custom" ? "group" : cls.format} · ${cls.price}</p>
                   </div>
                   <div style={styles.classCardRight}>
@@ -507,7 +508,7 @@ function InstructorView({ data, persist, showToast }) {
   return <InstructorDashboard data={data} persist={persist} showToast={showToast} />;
 }
 
-const emptyNewClass = () => ({ date: todayStr(), time: "09:00", classType: "Reformer Flow", customName: "", format: "Group", capacity: 10, price: 20, recurring: false, weeks: 4 });
+const emptyNewClass = () => ({ date: todayStr(), time: "09:00", classType: "Reformer Flow", customName: "", description: "", format: "Group", capacity: 10, price: 20, recurring: false, weeks: 4 });
 
 function InstructorDashboard({ data, persist, showToast }) {
   const [tab, setTab] = useState("schedule");
@@ -563,6 +564,7 @@ function InstructorDashboard({ data, persist, showToast }) {
       time: nc.time,
       classType: nc.classType,
       customName: isOther ? nc.customName : "",
+      description: nc.description || "",
       format: isOther ? "Custom" : nc.format,
       capacity: cfg.capacity,
       price: cfg.price,
@@ -593,7 +595,7 @@ function InstructorDashboard({ data, persist, showToast }) {
   const openEdit = (cls) => {
     setEditingClass({
       id: cls.id, seriesId: cls.seriesId, date: cls.date, time: cls.time,
-      classType: cls.classType, customName: cls.customName, format: cls.format,
+      classType: cls.classType, customName: cls.customName, description: cls.description || "", format: cls.format,
       capacity: cls.capacity, price: cls.price,
     });
   };
@@ -611,12 +613,12 @@ function InstructorDashboard({ data, persist, showToast }) {
     if (scope === "all") {
       nextClasses = data.classes.map((c) => {
         if (c.seriesId === ec.seriesId && c.date >= ec.date) {
-          return { ...c, time: ec.time, classType: ec.classType, customName: ec.customName, format: ec.format, capacity: Number(ec.capacity), price: Number(ec.price) };
+          return { ...c, time: ec.time, classType: ec.classType, customName: ec.customName, description: ec.description || "", format: ec.format, capacity: Number(ec.capacity), price: Number(ec.price) };
         }
         return c;
       });
     } else {
-      nextClasses = data.classes.map((c) => c.id === ec.id ? { ...c, date: ec.date, time: ec.time, classType: ec.classType, customName: ec.customName, format: ec.format, capacity: Number(ec.capacity), price: Number(ec.price) } : c);
+      nextClasses = data.classes.map((c) => c.id === ec.id ? { ...c, date: ec.date, time: ec.time, classType: ec.classType, customName: ec.customName, description: ec.description || "", format: ec.format, capacity: Number(ec.capacity), price: Number(ec.price) } : c);
     }
     await persist({ ...data, classes: nextClasses });
     showToast("class updated");
@@ -720,6 +722,9 @@ function InstructorDashboard({ data, persist, showToast }) {
             </>
           )}
 
+          <label style={styles.label}>description (optional)</label>
+          <input style={styles.input} value={newClass.description} onChange={(e) => setNewClass({ ...newClass, description: e.target.value })} placeholder="e.g. beginners only" />
+
           <label style={styles.checkRow}>
             <input type="checkbox" checked={newClass.recurring} onChange={(e) => setNewClass({ ...newClass, recurring: e.target.checked })} />
             repeat weekly
@@ -751,6 +756,7 @@ function InstructorDashboard({ data, persist, showToast }) {
                       <div>
                         <p style={styles.classDay}>{to12Hour(cls.time)} · {cls.format === "Custom" ? "custom" : cls.format}{cls.seriesId ? " · recurring" : ""}</p>
                         <h3 style={styles.className}>{className(cls)}</h3>
+                        {cls.description && <p style={styles.classDescription}>{cls.description}</p>}
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <span style={styles.capacityPill}>{cls.capacity - active.length}/{cls.capacity} available</span>
@@ -885,6 +891,8 @@ function InstructorDashboard({ data, persist, showToast }) {
             <input type="number" min="1" style={styles.input} value={editingClass.capacity} onChange={(e) => setEditingClass({ ...editingClass, capacity: e.target.value })} />
             <label style={styles.label}>price per person ($)</label>
             <input type="number" min="0" style={styles.input} value={editingClass.price} onChange={(e) => setEditingClass({ ...editingClass, price: e.target.value })} />
+            <label style={styles.label}>description (optional)</label>
+            <input style={styles.input} value={editingClass.description} onChange={(e) => setEditingClass({ ...editingClass, description: e.target.value })} placeholder="e.g. beginners only" />
             <button style={styles.confirmBtn} onClick={saveEdit}>save changes</button>
             <button style={styles.cancelLink} onClick={() => setEditingClass(null)}>cancel</button>
           </div>
@@ -950,6 +958,7 @@ const styles = {
   classDay: { fontSize: 11.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#B8697D", margin: "0 0 4px", fontWeight: 600 },
   className: { fontFamily: "'Fraunces', serif", fontSize: 18, fontWeight: 500, margin: "0 0 4px", color: "#2E1F23" },
   classMeta: { fontSize: 13, color: "#8a6b73", margin: 0 },
+  classDescription: { fontSize: 12.5, color: "#B8697D", fontStyle: "italic", margin: "0 0 4px" },
   classCardRight: { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 },
   spotsPill: { fontSize: 11, fontWeight: 600, color: "#7C9473", background: "#E6EEE1", padding: "4px 10px", borderRadius: 999 },
   spotsPillFull: { color: "#B8697D", background: "#F1DBDD" },
